@@ -28,7 +28,7 @@
     html { scroll-behavior: smooth; }
     body { min-width: 320px; margin: 0; }
     a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
     img { display: block; width: 100%; }
 
     .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
@@ -116,9 +116,8 @@
     .trait p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; word-break: keep-all; }
 
     .gallery-section { background: #eeefe7; }
-    .gallery { display: grid; grid-template-columns: 1.15fr .85fr .85fr; gap: 16px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
     .gallery figure { position: relative; min-height: 300px; margin: 0; overflow: hidden; border-radius: 20px; background: #dfe3d8; }
-    .gallery figure:first-child { min-height: 380px; }
     .gallery img { height: 100%; min-height: inherit; object-fit: cover; transition: transform .35s ease; }
     .gallery figure:hover img { transform: scale(1.04); }
     .gallery figcaption {
@@ -133,6 +132,36 @@
       font-size: 13px;
       font-weight: 750;
     }
+    .upload-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+      align-items: end;
+      gap: 14px;
+      margin: 0 0 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+    }
+    .upload-field { display: grid; gap: 8px; }
+    .upload-field label { color: var(--ink); font-size: 12px; font-weight: 800; }
+    .upload-field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+    }
+    .upload-form button { min-height: 46px; cursor: pointer; }
+    .upload-form button:disabled { cursor: wait; opacity: .65; transform: none; }
+    .upload-note, .upload-status { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .upload-note { grid-column: 1 / -1; }
+    .upload-status { min-height: 20px; margin: 0 0 18px; }
+    .upload-status[data-state="error"] { color: #a33d32; }
 
     .closing { padding: 0 0 90px; }
     .closing-card {
@@ -159,6 +188,8 @@
       .gallery { grid-template-columns: 1fr 1fr; }
       .gallery figure:first-child { grid-column: 1 / -1; min-height: 340px; }
       .gallery figure { min-height: 240px; }
+      .upload-form { grid-template-columns: 1fr; }
+      .upload-note { grid-column: auto; }
       .closing-card { align-items: flex-start; flex-direction: column; }
     }
     @media (max-width: 480px) {
@@ -253,20 +284,25 @@
         <div class="section-heading">
           <p class="eyebrow">GOOREUM'S PHOTO ALBUM</p>
           <h2>귀여운 순간 저장하기</h2>
-          <p>보고 있으면 자꾸 웃음이 나는 강아지들의 순간을 모았어요.</p>
+          <p>구름이와 함께한 순간을 사진으로 모아 보세요. 업로드한 사진은 방문자에게 공개됩니다.</p>
         </div>
-        <div class="gallery">
+        <form class="upload-form" id="photoUploadForm">
+          <div class="upload-field">
+            <label for="uploadKey">관리자 업로드 키</label>
+            <input id="uploadKey" name="uploadKey" type="password" autocomplete="off" required>
+          </div>
+          <div class="upload-field">
+            <label for="photoFiles">사진 선택 (JPG, PNG, WebP, GIF · 최대 10MB/장)</label>
+            <input id="photoFiles" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+          </div>
+          <button class="button" id="uploadButton" type="submit">사진 올리기 ↑</button>
+          <p class="upload-note">업로드 권한은 관리자 키로 제한됩니다. 사진 저장소를 연결하지 못하면 업로드할 수 없습니다.</p>
+        </form>
+        <p class="upload-status" id="uploadStatus" role="status" aria-live="polite"></p>
+        <div class="gallery" id="photoGallery" aria-live="polite">
           <figure>
-            <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="카메라를 바라보는 귀여운 강아지" loading="lazy">
-            <figcaption>초롱초롱, 무슨 생각 중일까?</figcaption>
-          </figure>
-          <figure>
-            <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="산책을 즐기는 강아지" loading="lazy">
-            <figcaption>바깥 구경은 언제나 신나요</figcaption>
-          </figure>
-          <figure>
-            <img src="https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="잔디밭에 앉아 쉬는 강아지" loading="lazy">
-            <figcaption>잠깐 쉬었다 갈까요?</figcaption>
+            <img src="IMG_6845.JPG" alt="주인의 품에 안겨 있는 구름이" loading="lazy">
+            <figcaption>구름이와 함께한 순간</figcaption>
           </figure>
         </div>
       </div>
@@ -287,5 +323,97 @@
     <span>구름이의 작은 세상 · 사랑을 담아 만들었어요</span>
     <a href="#top">처음으로 ↑</a>
   </footer>
+  <script>
+    const uploadForm = document.getElementById("photoUploadForm");
+    const uploadKey = document.getElementById("uploadKey");
+    const photoFiles = document.getElementById("photoFiles");
+    const uploadButton = document.getElementById("uploadButton");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const photoGallery = document.getElementById("photoGallery");
+
+    function setUploadStatus(message, state = "") {
+      uploadStatus.textContent = message;
+      uploadStatus.dataset.state = state;
+    }
+
+    function addUploadedPhoto(photo) {
+      const figure = document.createElement("figure");
+      figure.className = "uploaded-photo";
+      const image = document.createElement("img");
+      const caption = document.createElement("figcaption");
+      const uploadedAt = new Date(photo.uploadedAt);
+
+      image.src = `/api/photos/${encodeURIComponent(photo.id)}`;
+      image.alt = "구름이의 사진";
+      image.loading = "lazy";
+      caption.textContent = Number.isNaN(uploadedAt.getTime())
+        ? "구름이와 함께한 순간"
+        : `구름이와 함께한 순간 · ${uploadedAt.toLocaleDateString("ko-KR")}`;
+      figure.append(image, caption);
+      photoGallery.appendChild(figure);
+    }
+
+    async function loadUploadedPhotos() {
+      const response = await fetch("/api/photos", { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("사진 목록을 불러오지 못했습니다.");
+      }
+
+      const result = await response.json();
+      if (!Array.isArray(result.photos)) {
+        throw new Error("사진 목록 응답을 확인할 수 없습니다.");
+      }
+
+      photoGallery.querySelectorAll(".uploaded-photo").forEach((figure) => figure.remove());
+      result.photos.forEach(addUploadedPhoto);
+    }
+
+    uploadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const files = Array.from(photoFiles.files || []);
+      const token = uploadKey.value.trim();
+
+      if (files.length === 0 || !token) {
+        setUploadStatus("관리자 키와 사진을 입력해 주세요.", "error");
+        return;
+      }
+
+      uploadButton.disabled = true;
+      let uploadedCount = 0;
+      try {
+        for (const [index, file] of files.entries()) {
+          setUploadStatus(`${index + 1} / ${files.length}장 업로드 중...`);
+          const formData = new FormData();
+          formData.append("photo", file, file.name);
+          const response = await fetch("/api/photos", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData,
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(result.error || `사진을 올리지 못했습니다. (${response.status})`);
+          }
+          uploadedCount += 1;
+          addUploadedPhoto({
+            id: result.id,
+            uploadedAt: new Date().toISOString(),
+          });
+        }
+
+        photoFiles.value = "";
+        setUploadStatus(`${uploadedCount}장의 사진을 올렸습니다.`);
+      } catch (error) {
+        setUploadStatus(error.message || "사진 업로드 중 오류가 발생했습니다.", "error");
+      } finally {
+        uploadKey.value = "";
+        uploadButton.disabled = false;
+      }
+    });
+
+    loadUploadedPhotos().catch(() => {
+      setUploadStatus("클라우드 사진 저장소에 연결할 수 없습니다. 설정을 확인해 주세요.", "error");
+    });
+  </script>
 </body>
 </html>
